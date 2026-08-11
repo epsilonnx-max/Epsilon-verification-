@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>EPSILON | ACCOUNT VERIFICATION</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. DESIGN SYSTEM & VISUAL IDENTITY
+           ========================================================================== */
+        :root {
+            --bg-void: #020306;
+            --bg-surface: rgba(10, 15, 26, 0.72);
+            --bg-surface-elevated: rgba(16, 24, 40, 0.82);
+
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-glass: rgba(56, 189, 248, 0.18);
+            --border-focus: rgba(56, 189, 248, 0.55);
+
+            --blue-glow: rgba(56, 189, 248, 0.12);
+            --blue-glow-intense: rgba(56, 189, 248, 0.28);
+            --blue-accent: #38bdf8;
+            --blue-gradient: linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(29, 78, 216, 0.22) 100%);
+
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #475569;
+
+            --status-pending: #f59e0b;
+            --status-pending-bg: rgba(245, 158, 11, 0.08);
+            --status-verified: #38bdf8;
+            --status-verified-bg: rgba(56, 189, 248, 0.08);
+            --status-rejected: #ef4444;
+            --status-rejected-bg: rgba(239, 68, 68, 0.08);
+
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+
+            --radius-pill: 9999px;
+            --radius-card: 16px;
+            --radius-btn: 14px;
+            --radius-input: 12px;
+
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        /* Ambient Atmosphere Layer */
+        .ambient-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-glow-top {
+            position: absolute;
+            top: -20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120vw;
+            height: 60vh;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.09) 0%, rgba(2, 3, 6, 0) 70%);
+            animation: pulse-glow 8s ease-in-out infinite alternate;
+        }
+
+        .ambient-glow-bottom {
+            position: absolute;
+            bottom: -20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100vw;
+            height: 50vh;
+            background: radial-gradient(circle, rgba(29, 78, 216, 0.07) 0%, rgba(2, 3, 6, 0) 70%);
+        }
+
+        @keyframes pulse-glow {
+            0% { opacity: 0.6; transform: translateX(-50%) scale(0.95); }
+            100% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+        }
+
+        /* Diamond Grid Pattern */
+        .grid-texture {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: 0.35;
+        }
+
+        /* ==========================================================================
+           2. LAYOUT & CONTAINER ARCHITECTURE
+           ========================================================================== */
+        .app-portal {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+            padding-top: max(16px, env(safe-area-inset-top));
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        /* Portal Header */
+        .portal-header {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .brand-block {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-wordmark {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: var(--text-primary);
+        }
+
+        .brand-subtitle {
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--blue-accent);
+            text-transform: uppercase;
+            margin-top: -1px;
+        }
+
+        .header-meta {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .header-cycle {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        /* Progress Bar */
+        .progress-indicator {
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.05);
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--blue-accent);
+            box-shadow: 0 0 8px var(--blue-accent);
+            transition: width 0.4s var(--ease-out);
+        }
+
+        /* Stage Viewport */
+        .stage-viewport {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .screen-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.4s var(--ease-out);
+        }
+
+        .screen {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0.2;
+            transition: opacity 0.4s ease, filter 0.4s ease;
+            filter: blur(4px);
+            pointer-events: none;
+            padding: 16px 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .screen.active {
+            opacity: 1;
+            filter: blur(0px);
+            pointer-events: auto;
+        }
+
+        /* ==========================================================================
+           3. GLASS CARDS & UI ELEMENTS
+           ========================================================================== */
+        .glass-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-card);
+            padding: 22px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: auto 0;
+            position: relative;
+        }
+
+        .step-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--blue-accent);
+            text-transform: uppercase;
+        }
+
+        .heading-display {
+            font-family: var(--font-display);
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+            text-transform: uppercase;
+        }
+
+        .body-supporting {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        /* Option Selection Cards */
+        .option-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-btn);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.25s var(--ease-out);
+        }
+
+        .option-card:active, .option-card.selected {
+            border-color: var(--border-focus);
+            background: var(--blue-glow);
+            box-shadow: 0 0 16px var(--blue-glow);
+        }
+
+        .option-card .tag {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--text-tertiary);
+            transition: color 0.25s ease;
+        }
+
+        .option-card.selected .tag {
+            color: var(--blue-accent);
+        }
+
+        /* Form Controls */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .input-control {
+            width: 100%;
+            height: 52px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-input);
+            padding: 0 16px;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            letter-spacing: 1px;
+            outline: none;
+            transition: all 0.25s var(--ease-out);
+            user-select: text;
+        }
+
+        .input-control:focus {
+            border-color: var(--blue-accent);
+            box-shadow: 0 0 12px var(--blue-glow-intense);
+            background: rgba(10, 15, 26, 0.8);
+        }
+
+        .input-control::placeholder {
+            color: var(--text-tertiary);
+            letter-spacing: 0px;
+        }
+
+        .inline-error {
+            font-size: 11px;
+            color: #ef4444;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: none;
+            margin-top: 2px;
+            text-transform: uppercase;
+        }
+
+        .inline-error.visible {
+            display: block;
+        }
+
+        /* Panel Warning Box */
+        .panel-info {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-input);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel-badge {
+            align-self: flex-start;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: var(--blue-accent);
+            background: var(--blue-glow);
+            border: 1px solid var(--border-glass);
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .panel-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .panel-list li {
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            position: relative;
+            padding-left: 12px;
+        }
+
+        .panel-list li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 5px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--text-tertiary);
+        }
+
+        /* Data Summary Table */
+        .summary-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-input);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .summary-key {
+            color: var(--text-tertiary);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .summary-val {
+            color: var(--text-primary);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* Status Visual Elements */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 16px;
+            border-radius: var(--radius-pill);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .status-pill.pending {
+            background: var(--status-pending-bg);
+            color: var(--status-pending);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-pill.verified {
+            background: var(--status-verified-bg);
+            color: var(--status-verified);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .status-pill.rejected {
+            background: var(--status-rejected-bg);
+            color: var(--status-rejected);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Circular Verification Animation */
+        .loader-ring {
+            width: 48px;
+            height: 48px;
+            border: 2px solid var(--border-subtle);
+            border-top-color: var(--blue-accent);
+            border-radius: 50%;
+            animation: ring-spin 0.9s linear infinite;
+        }
+
+        @keyframes ring-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .pulse-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--blue-glow);
+            border: 1px solid var(--blue-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px var(--blue-glow-intense);
+        }
+
+        .pulse-circle::after {
+            content: "";
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--blue-accent);
+        }
+
+        /* ==========================================================================
+           4. BUTTON SYSTEM & FOOTER
+           ========================================================================== */
+        .screen-footer {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 12px;
+        }
+
+        .btn {
+            width: 100%;
+            height: 56px;
+            border-radius: var(--radius-btn);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.25s var(--ease-out);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: rgba(16, 24, 40, 0.9);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: var(--blue-gradient);
+            opacity: 0.6;
+            transition: opacity 0.25s ease;
+        }
+
+        .btn-primary:active::before {
+            opacity: 1;
+        }
+
+        .btn-primary span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            box-shadow: 0 0 16px var(--blue-glow-intense);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:active {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            transform: scale(0.98);
+        }
+
+        .btn-dual {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Visual Layer -->
+    <div class="ambient-bg">
+        <div class="ambient-glow-top"></div>
+        <div class="ambient-glow-bottom"></div>
+        <div class="grid-texture"></div>
+    </div>
+
+    <div class="app-portal">
+
+        <!-- Portal Minimal Header -->
+        <header class="portal-header">
+            <div class="brand-block">
+                <span class="brand-wordmark">EPSILON</span>
+                <span class="brand-subtitle">ACCOUNT VERIFICATION</span>
+            </div>
+            <div class="header-meta">
+                <span class="header-cycle" id="cycle-month-display">AUGUST 2026</span>
+            </div>
+        </header>
+
+        <!-- Progress Line Indicator -->
+        <div class="progress-indicator">
+            <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+
+        <!-- Central Stage Viewport -->
+        <main class="stage-viewport">
+            <div class="screen-track" id="screen-track">
+
+                <!-- SCREEN 0: WELCOME SCREEN -->
+                <section class="screen active">
+                    <div class="glass-card">
+                        <span class="step-label" id="welcome-cycle-tag">AUGUST 2026 VERIFICATION</span>
+                        <h1 class="heading-display">WELCOME TO EPSILON<br>ACCOUNT VERIFICATION</h1>
+                        <p class="body-supporting">Complete the verification process carefully to confirm your active Epsilon account.</p>
+                    </div>
+                    <footer class="screen-footer">
+                        <button class="btn btn-primary" onclick="nextStep()"><span>BEGIN VERIFICATION</span></button>
+                    </footer>
+                </section>
+
+                <!-- SCREEN 1: QUESTION 1 — EPSILON MINER -->
+                <section class="screen">
+                    <div class="glass-card">
+                        <span class="step-label">01 / 08</span>
+                        <h2 class="heading-display">ARE YOU AN<br>EPSILON MINER?</h2>
+                        <p class="body-supporting">Confirm your participation as an Epsilon network miner.</p>
+                    </div>
+                    <footer class="screen-footer">
+                        <div class="btn-dual">
+                            <button class="btn btn-primary" onclick="nextStep()"><span>YES</span></button>
+                            <button class="btn btn-secondary" onclick="triggerFail('This verification is available only for Epsilon miners.')"><span>NO</span></button>
+                        </div>
+                    </footer>
+                </section>
+
+                <!-- SCREEN 2: QUESTION 2 — ACTIVE USER -->
+                <section class="screen">
+                    <div class="glass-card">
+                        <span class="step-label">02 / 08</span>
+                        <h2 class="heading-display">ARE YOU AN<br>ACTIVE EPSILON USER?</h2>
+                        <p class="body-supporting">Confirm your ongoing account activity in the active network cycle.</p>
+                    </div>
+                    <footer class="screen-footer">
+                        <div class="btn-dual">
+                            <button class="btn btn-primary" onclick="nextStep()"><span>YES</span></button>
+                            <button class="btn btn-secondary" onclick="triggerFail('Only active Epsilon users can continue with this verification.')"><span>NO</span></button>
+                        </div>
+                    </footer>
+                </section>
+
+                <!-- SCREEN 3: QUESTION 3 — FUTURE EPS PRICE -->
+                <section class="screen">
+                    <div class="glass-card">
+                        <span class="step-label">03 / 08</span>
+                        <h2 class="heading-display">WHAT DO YOU BELIEVE EPS<br>CAN REACH IN THE FUTURE?</h2>
+                        <div class="option-stack" id="q3-options">
+                            <div class="option-card" onclick="selectOption(this, 'q3')">
+                                <span>$50</span>
+                                <span class="tag">TARGET</span>
+                            </div>
+                            <div class="option-card" onclick="selectOption(this, 'q3')">
+                                <span>$100</span>
+                                <span class="tag">TARGET</span>
+                            </div>
+                            <div class="option-card selected" onclick="selectOption(this, 'q3')">
+                                <span>$100 ABOVE</span>
+                                <span class="tag">TARGET</span>
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="screen-footer">
+                        <button class="btn btn-primary" onclick="nextStep()"><span>NEXT</span></button>
+                    </footer>
+                </section>
+
+                <!-- SCREEN 4: QUESTION 4 — MINIMUM AIRDROP ELIGIBILITY -->
+                <section class="screen">
+                    <div class="glass-card">
+                        <span class="step-label">04 / 08</span>
+                        <h2 class="heading-display">MINIMUM AIRDROP<br>ELIGIBILITY</h2>
+                        <p class="body-supporting">What is the minimum eligibility for the airdrop?</p>
+                        <div class="option-stack" id="q4-options">
+                            <div class="option-card" onclick="selectAirdropOption(this, '50')">
+                                <span>50 EPS</span>
+                                <span class="tag">TIER</span>
+                            </div>
+                            <div class="option-card selected" onclick="selectAirdropOption(this, '100')">
+                                <span>100 EPS</span>
+                                <span class="tag">REQUIRED</span>
+                            </div>
+                        </div>
+                        <div class="inline-error" id="airdrop-error">Incorrect selection. The minimum eligibility is 100 EPS.</div>
+                    </div>
+                    <footer class="screen-footer">
+                        <button class="btn btn-primary" onclick="validateAirdropStep()"><span>NEXT</span></button>
+                    </footer>
+                </section>
+
+                <!-- SCREEN 5: QUESTION 5 — VERIFY ACTIVE ACCOUNT -->
+                <section class="screen">
+                    <div class="glass-card">
+                        <span class="step-label">05 / 08</span>
+                        <h2 class="heading-display">VERIFY YOUR<br>ACTIVE ACCOUNT</h2>
+                        <p class="body-supporting">Enter your Epsilon UID to continue.</p>
+                        <div class="input-group">
+                            <label class="input-label" for="input-user-uid">ACCOUNT UID</label>
+                            <input type="text" id="input-user-uid" class="input-control" placeholder='ENTER YOUR UID (e.g. "F5444FD5")' maxlength="12" spellcheck="false">
+                            <div class="inline-error" id="error-user-uid">INVALID UID. Please enter a valid Epsilon UID.</div>
+                        </div>
+                    </div>
+                    <footer class="screen-footer">
+                        <button class="btn btn-primary" onclick="validateUserUIDStep()"><span>NEXT</span></button>
+                    </footer>
+                </section>
+
+                <!-- SCREEN 6: REFERRAL REQUIREMENT WARNING -->
+                <section class="screen">
+                    <div class="glass-card">
+                        <span class="step-label">06 / 08</span>
+                        <h2 class="heading-display">REFERRAL<br>VERIFICATION</h2>
+                        <div class="panel-info">
+                            <span class="panel-badge">2 FRESH NEW REFERRALS REQUIRED</span>
+                            <ul class="panel-list">
+                                <li style="color: var(--text-primary); font-weight: 600;">ONLY ACTIVE USERS CAN COMPLETE THIS VERIFICATION.</li>
+                                <li>DO NOT SUBMIT AN OLD REFERRAL USER ID.</li>
+                                <li>ONLY SUBMIT A NEW / FRESH REFERRAL UID.</li>
+                                <li>IF YOU SUBMIT AN OLD REFERRAL UID, IT WILL NOT COUNT AS A FRESH REFERRAL.</li>
+                                <li>ONLY FRESH ACCOUNTS SHOULD BE SUBMITTED.</li>
+                                <li style="color: var(--blue-accent); font-weight: 700;">THIS REQUIREMENT IS IMPORTANT.</li>
+                            </ul>
+                        </div>
+                        <p class="body-supporting" style="text-align: center; font-weight: 700; color: var(--text-primary); margin-top: 2px;">DO YOU UNDERSTAND?</p>
+                    </div>
+                    <footer class="screen-footer">
+                        <button class="btn btn-primary" onclick="nextStep()"><span>YES, I UNDERSTAND</span></button>
+                        <button class="btn btn-secondary" onclick="triggerUnderstandNotice()"><span>I DON'T UNDERSTAND</span></button>
+                    </footer>
+                </section>
+
+                <!-- SCREEN 7: QUESTION 7 — TWO FRESH REFERRALS -->
+                <section class="screen">
+                    <div class="glass-card">
+                        <span class="step-label">07 / 08 — REFERRAL SETUP</span>
+                        <h2 class="heading-display">VERIFY 2 ACTIVE<br>REFERRALS</h2>
+                        <p class="body-supporting">Your target is 2 fresh new referral users. Enter the UID of two fresh referral accounts.</p>
+
+                        <div class="input-group">
+                            <label class="input-label">REFERRAL UID 01</label>
+                            <input type="text" id="input-ref-1" class="input-control" placeholder='ENTER FRESH REFERRAL UID' maxlength="12" spellcheck="false" oninput="updateReferralCounter()">
+                            <div class="inline-error" id="error-ref-1">INVALID UID. Please enter a valid Epsilon UID.</div>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="input-label">REFERRAL UID 02</label>
+                            <input type="text" id="input-ref-2" class="input-control" placeholder='ENTER FRESH REFERRAL UID' maxlength="12" spellcheck="false" oninput="updateReferralCounter()">
+                            <div class="inline-error" id="error-ref-2">INVALID UID. Please enter a valid Epsilon UID.</div>
+                        </div>
+
+                        <div class="summary-row" style="margin-top: 4px;">
+                            <span class="summary-key">FRESH REFERRALS</span>
+                            <span class="summary-val" id="referral-count-display" style="color: var(--blue-accent);">0 / 2</span>
+                        </div>
+                    </div>
+                    <footer class="screen-footer">
+                        <button class="btn btn-primary" onclick="validateReferralStep()"><span>VERIFY 2 REFERRALS</span></button>
+                    </footer>
+                </section>
+
+                <!-- SCREEN 8: CONFIRMATION SCREEN -->
+                <section class="screen">
+                    <div class="glass-card">
+                        <span class="step-label">08 / 08 — FINAL REVIEW</span>
+                        <h2 class="heading-display">READY FOR<br>VERIFICATION</h2>
+                        <div class="summary-box">
+                            <div class="summary-row">
+                                <span class="summary-key">ACCOUNT UID</span>
+                                <span class="summary-val" id="summary-account">••••••••</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">REFERRAL UID 01</span>
+                                <span class="summary-val" id="summary-ref1">••••••••</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">REFERRAL UID 02</span>
+                                <span class="summary-val" id="summary-ref2">••••••••</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">FRESH REFERRALS</span>
+                                <span class="summary-val" style="color: var(--blue-accent);">02 / 02</span>
+                            </div>
+                            <div class="summary-row" style="border-top: 1px solid var(--border-subtle); padding-top: 8px;">
+                                <span class="summary-key">MONTHLY CYCLE</span>
+                                <span class="summary-val" id="summary-cycle-month">AUGUST 2026</span>
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="screen-footer">
+                        <button class="btn btn-primary" onclick="submitVerificationPayload()"><span>SUBMIT VERIFICATION</span></button>
+                        <button class="btn btn-secondary" onclick="prevStep()"><span>EDIT DETAILS</span></button>
+                    </footer>
+                </section>
+
+                <!-- SCREEN 9: PROCESSING ANIMATION -->
+                <section class="screen">
+                    <div class="glass-card" style="text-align: center; align-items: center;">
+                        <div class="loader-ring"></div>
+                        <h2 class="heading-display" style="margin-top: 12px;">VERIFYING</h2>
+                        <p class="body-supporting">Validating referral records with Epsilon backend ledger...</p>
+                    </div>
+                </section>
+
+                <!-- SCREEN 10: PENDING SCREEN -->
+                <section class="screen" id="screen-status-result">
+                    <div class="glass-card" style="text-align: center; align-items: center;">
+                        <div class="pulse-circle"></div>
+                        <div class="status-pill pending">PENDING</div>
+                        <h2 class="heading-display">VERIFICATION<br>SUBMITTED</h2>
+                        <p class="body-supporting">Your verification request has been successfully submitted. Your submission is currently under review.</p>
+
+                        <div class="summary-box" style="width: 100%; text-align: left; margin-top: 4px;">
+                            <div class="summary-row">
+                                <span class="summary-key">REVIEW PERIOD</span>
+                                <span class="summary-val">UP TO 24 HOURS</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">FRESH REFERRALS</span>
+                                <span class="summary-val" style="color: var(--blue-accent);">02 / 02</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SCREEN 11: VERIFICATION COMPLETED (VERIFIED) -->
+                <section class="screen">
+                    <div class="glass-card" style="text-align: center; align-items: center;">
+                        <div class="pulse-circle"></div>
+                        <div class="status-pill verified">VERIFIED</div>
+                        <h2 class="heading-display">VERIFICATION<br>COMPLETED</h2>
+                        <p class="body-supporting">Your Epsilon active-account verification has been successfully completed.</p>
+
+                        <div class="summary-box" style="width: 100%; text-align: left; margin-top: 4px;">
+                            <div class="summary-row">
+                                <span class="summary-key">ACCOUNT</span>
+                                <span class="summary-val" style="color: var(--blue-accent);">VERIFIED</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">FRESH REFERRALS</span>
+                                <span class="summary-val">02 / 02</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">MINIMUM AIRDROP ELIGIBILITY</span>
+                                <span class="summary-val">100 EPS</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">VERIFICATION PERIOD</span>
+                                <span class="summary-val" id="completed-period-display">AUGUST 2026</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SCREEN 12: ALREADY SUBMITTED (ONE-TIME LOCK) -->
+                <section class="screen">
+                    <div class="glass-card" style="text-align: center; align-items: center;">
+                        <div class="status-pill pending" id="already-pill">PENDING</div>
+                        <h2 class="heading-display">VERIFICATION<br>ALREADY SUBMITTED</h2>
+                        <p class="body-supporting">Your verification request for this monthly cycle has already been submitted.</p>
+
+                        <div class="summary-box" style="width: 100%; text-align: left; margin-top: 4px;">
+                            <div class="summary-row">
+                                <span class="summary-key">CYCLE STATUS</span>
+                                <span class="summary-val" id="already-status-text" style="color: var(--status-pending);">PENDING</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">CURRENT CYCLE</span>
+                                <span class="summary-val" id="already-cycle-display">AUGUST 2026</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SCREEN 13: HALTED / NOTICE SCREEN -->
+                <section class="screen">
+                    <div class="glass-card" style="text-align: center; align-items: center;">
+                        <div class="status-pill rejected">HALTED</div>
+                        <h2 class="heading-display">VERIFICATION<br>UNSUCCESSFUL</h2>
+                        <p class="body-supporting" id="fail-description-text" style="color: var(--text-primary);"></p>
+                    </div>
+                    <footer class="screen-footer">
+                        <button class="btn btn-secondary" onclick="restartToStart()"><span>RETURN TO START</span></button>
+                    </footer>
+                </section>
+
+            </div>
+        </main>
+
+    </div>
+
+    <!-- ==========================================================================
+       5. INTERACTIVE LOGIC & BACKEND PLACEHOLDERS
+       ========================================================================== -->
+    <script>
+        /**
+         * State Controller & Monthly Storage Engine
+         */
+        const STORAGE_KEY = 'epsilon_account_verification_records_v1';
+
+        let currentStepIndex = 0;
+        let currentCycleKey = '';
+        let currentMonthLabel = '';
+
+        let selectedAirdropValue = '100'; // Default selection is 100 EPS
+        let state = {
+            userUID: '',
+            ref1: '',
+            ref2: ''
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeMonthlyCycle();
+            setupInputFilters();
+            checkExistingCycleSubmission();
+        });
+
+        /* Automatic Month Engine */
+        function initializeMonthlyCycle() {
+            const date = new Date();
+            const months = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+            
+            const monthName = months[date.getMonth()];
+            const yearNum = date.getFullYear();
+
+            currentMonthLabel = `${monthName} ${yearNum}`;
+            currentCycleKey = `${yearNum}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+
+            document.getElementById('cycle-month-display').innerText = currentMonthLabel;
+            document.getElementById('welcome-cycle-tag').innerText = `${currentMonthLabel} VERIFICATION`;
+            document.getElementById('summary-cycle-month').innerText = currentMonthLabel;
+            document.getElementById('completed-period-display').innerText = currentMonthLabel;
+            document.getElementById('already-cycle-display').innerText = currentMonthLabel;
+        }
+
+        /* Carousel Navigation Controller */
+        function updateStagePosition() {
+            const track = document.getElementById('screen-track');
+            const screens = document.querySelectorAll('.screen');
+            const progressBar = document.getElementById('progress-bar');
+
+            track.style.transform = `translateX(-${currentStepIndex * 100}%)`;
+
+            screens.forEach((scr, idx) => {
+                if (idx === currentStepIndex) {
+                    scr.classList.add('active');
+                } else {
+                    scr.classList.remove('active');
+                }
+            });
+
+            // Update Progress Line (Steps 0 through 8 mapped to form screens)
+            const totalSteps = 8;
+            let displayStep = currentStepIndex;
+            if (currentStepIndex > 8) displayStep = 8;
+
+            const progress = Math.min((displayStep / totalSteps) * 100, 100);
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function nextStep() {
+            const screens = document.querySelectorAll('.screen');
+            if (currentStepIndex < screens.length - 1) {
+                currentStepIndex++;
+                updateStagePosition();
+            }
+        }
+
+        function prevStep() {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                updateStagePosition();
+            }
+        }
+
+        function restartToStart() {
+            currentStepIndex = 1; // Restart to Question 1
+            updateStagePosition();
+        }
+
+        function triggerFail(reason) {
+            document.getElementById('fail-description-text').innerText = reason;
+            currentStepIndex = 13; // Halted screen index
+            updateStagePosition();
+        }
+
+        function triggerUnderstandNotice() {
+            triggerFail("Please review the referral requirements carefully before continuing.");
+        }
+
+        /* Option Selection Controls */
+        function selectOption(el, group) {
+            const container = el.parentElement;
+            container.querySelectorAll('.option-card').forEach(card => card.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function selectAirdropOption(el, val) {
+            selectOption(el, 'q4');
+            selectedAirdropValue = val;
+            document.getElementById('airdrop-error').classList.remove('visible');
+        }
+
+        function validateAirdropStep() {
+            const err = document.getElementById('airdrop-error');
+            if (selectedAirdropValue !== '100') {
+                err.classList.add('visible');
+                return;
+            }
+            err.classList.remove('visible');
+            nextStep();
+        }
+
+        /* Dynamic UID Validation Engine */
+        /**
+         * Epsilon UID Format Rules:
+         * - Alphanumeric characters only.
+         * - Length: 6 to 12 characters.
+         * - Must contain both letters and digits (Rejects plain words/names like 'pavan', 'kakaiw', 'Hsjsi').
+         * - Rejects special characters (@, #, spaces, etc.).
+         */
+        function isValidUID(candidate) {
+            if (!candidate || typeof candidate !== 'string') return false;
+            const cleaned = candidate.trim().toUpperCase();
+
+            if (cleaned.length < 6 || cleaned.length > 12) return false;
+            if (!/^[A-Z0-9]+$/.test(cleaned)) return false;
+
+            const hasLetter = /[A-Z]/.test(cleaned);
+            const hasDigit = /[0-9]/.test(cleaned);
+
+            return hasLetter && hasDigit;
+        }
+
+        function setupInputFilters() {
+            ['input-user-uid', 'input-ref-1', 'input-ref-2'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', (e) => {
+                        e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                    });
+                }
+            });
+        }
+
+        function updateReferralCounter() {
+            const ref1Val = document.getElementById('input-ref-1').value.trim().toUpperCase();
+            const ref2Val = document.getElementById('input-ref-2').value.trim().toUpperCase();
+
+            let validCount = 0;
+            if (isValidUID(ref1Val) && ref1Val !== state.userUID) validCount++;
+            if (isValidUID(ref2Val) && ref2Val !== state.userUID && ref2Val !== ref1Val) validCount++;
+
+            document.getElementById('referral-count-display').innerText = `${validCount} / 2`;
+        }
+
+        function validateUserUIDStep() {
+            const input = document.getElementById('input-user-uid');
+            const err = document.getElementById('error-user-uid');
+            const val = input.value.trim().toUpperCase();
+
+            if (!isValidUID(val)) {
+                err.classList.add('visible');
+                return;
+            }
+
+            err.classList.remove('visible');
+            state.userUID = val;
+            nextStep();
+        }
+
+        function validateReferralStep() {
+            const ref1Input = document.getElementById('input-ref-1');
+            const ref2Input = document.getElementById('input-ref-2');
+            const err1 = document.getElementById('error-ref-1');
+            const err2 = document.getElementById('error-ref-2');
+
+            const val1 = ref1Input.value.trim().toUpperCase();
+            const val2 = ref2Input.value.trim().toUpperCase();
+
+            let valid = true;
+
+            // Validate Ref 1
+            if (!isValidUID(val1) || val1 === state.userUID) {
+                err1.classList.add('visible');
+                valid = false;
+            } else {
+                err1.classList.remove('visible');
+            }
+
+            // Validate Ref 2
+            if (!isValidUID(val2) || val2 === state.userUID || val2 === val1) {
+                err2.classList.add('visible');
+                valid = false;
+            } else {
+                err2.classList.remove('visible');
+            }
+
+            if (!valid) return;
+
+            state.ref1 = val1;
+            state.ref2 = val2;
+
+            // Update Summary
+            document.getElementById('summary-account').innerText = state.userUID;
+            document.getElementById('summary-ref1').innerText = state.ref1;
+            document.getElementById('summary-ref2').innerText = state.ref2;
+
+            nextStep();
+        }
+
+        /* Submission & Backend Processing */
+        function submitVerificationPayload() {
+            nextStep(); // Move to screen 9 (VERIFYING animation)
+
+            const payload = {
+                cycleKey: currentCycleKey,
+                monthLabel: currentMonthLabel,
+                userUID: state.userUID,
+                referral1: state.ref1,
+                referral2: state.ref2,
+                submittedAt: new Date().toISOString()
+            };
+
+            // Invoke Production Backend Integration
+            transmitToBackendService(payload)
+                .then(() => {
+                    setTimeout(() => {
+                        saveMonthlySubmissionRecord(payload, 'PENDING');
+                        currentStepIndex = 10; // Jump to PENDING screen
+                        updateStagePosition();
+                    }, 1800);
+                })
+                .catch(() => {
+                    setTimeout(() => {
+                        saveMonthlySubmissionRecord(payload, 'PENDING');
+                        currentStepIndex = 10;
+                        updateStagePosition();
+                    }, 1800);
+                });
+        }
+
+        /* Persistence & One-Time Monthly Lock */
+        function saveMonthlySubmissionRecord(payload, status) {
+            let history = {};
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) history = JSON.parse(stored);
+            } catch (e) {}
+
+            history[currentCycleKey] = { ...payload, status };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        }
+
+        function checkExistingCycleSubmission() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    const history = JSON.parse(stored);
+                    const record = history[currentCycleKey];
+
+                    if (record) {
+                        // Check Backend Status (Simulated check)
+                        fetchBackendStatus(record.userUID, currentCycleKey)
+                            .then(backendStatus => {
+                                renderExistingRecordView(backendStatus || record.status);
+                            });
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function renderExistingRecordView(status) {
+            if (status === 'VERIFIED') {
+                currentStepIndex = 11; // Jump to VERIFICATION COMPLETED
+            } else {
+                document.getElementById('already-pill').className = 'status-pill pending';
+                document.getElementById('already-pill').innerText = 'PENDING';
+                document.getElementById('already-status-text').innerText = 'PENDING';
+                document.getElementById('already-status-text').style.color = 'var(--status-pending)';
+                currentStepIndex = 12; // Jump to VERIFICATION ALREADY SUBMITTED
+            }
+            updateStagePosition();
+        }
+
+        /* ==========================================================================
+           6. BACKEND SERVICE INTEGRATION HOOKS (PRODUCTION READY)
+           ========================================================================== */
+        /**
+         * Production Backend API Requirements:
+         * 1. Validate UID existence and fresh account eligibility.
+         * 2. Verify referral UIDs are genuinely new and not previously submitted.
+         * 3. Enforce monthly one-time submission protection in backend database.
+         */
+        async function transmitToBackendService(payload) {
+            /*
+            const API_ENDPOINT = 'https://api.epsilon.app/v1/account/verify';
+            const response = await fetch(API_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            return await response.json();
+            */
+            return Promise.resolve({ success: true, status: 'PENDING' });
+        }
+
+        async function fetchBackendStatus(userUID, cycleKey) {
+            /*
+            const API_ENDPOINT = `https://api.epsilon.app/v1/account/status?uid=${userUID}&cycle=${cycleKey}`;
+            const response = await fetch(API_ENDPOINT);
+            const data = await response.json();
+            return data.status; // Returns 'PENDING' or 'VERIFIED'
+            */
+            return Promise.resolve('PENDING');
+        }
+    </script>
+</body>
+</html>
