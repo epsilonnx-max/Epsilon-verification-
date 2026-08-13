@@ -581,6 +581,13 @@
             box-shadow: 0 0 16px var(--blue-glow-intense);
         }
 
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
         .btn-secondary {
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid var(--border-subtle);
@@ -591,6 +598,12 @@
             background: rgba(255, 255, 255, 0.05);
             color: var(--text-primary);
             transform: scale(0.98);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .btn-dual {
@@ -820,8 +833,8 @@
                         </div>
                     </div>
                     <footer class="screen-footer">
-                        <button class="btn btn-primary" onclick="submitVerificationPayload()"><span>SUBMIT VERIFICATION</span></button>
-                        <button class="btn btn-secondary" onclick="prevStep()"><span>EDIT DETAILS</span></button>
+                        <button class="btn btn-primary" id="btn-submit-verification" onclick="submitVerificationPayload()"><span>SUBMIT VERIFICATION</span></button>
+                        <button class="btn btn-secondary" id="btn-edit-details" onclick="prevStep()"><span>EDIT DETAILS</span></button>
                     </footer>
                 </section>
 
@@ -831,10 +844,11 @@
                         <div class="loader-ring"></div>
                         <h2 class="heading-display" style="margin-top: 12px;">VERIFYING</h2>
                         <p class="body-supporting">Validating referral records with Epsilon backend ledger...</p>
+                        <p class="body-supporting" style="font-size: 11px; color: var(--text-tertiary); margin-top: 4px;">Processing verification payload... (10s)</p>
                     </div>
                 </section>
 
-                <!-- SCREEN 10: PENDING SCREEN -->
+                <!-- SCREEN 10: PENDING SCREEN (UNUSED FALLBACK) -->
                 <section class="screen" id="screen-status-result">
                     <div class="glass-card" style="text-align: center; align-items: center;">
                         <div class="pulse-circle"></div>
@@ -855,25 +869,33 @@
                     </div>
                 </section>
 
-                <!-- SCREEN 11: VERIFICATION COMPLETED (VERIFIED) -->
+                <!-- SCREEN 11: VERIFICATION COMPLETED (SUCCESSFUL RESULT) -->
                 <section class="screen">
                     <div class="glass-card" style="text-align: center; align-items: center;">
                         <div class="pulse-circle"></div>
                         <div class="status-pill verified">VERIFIED</div>
-                        <h2 class="heading-display">VERIFICATION<br>COMPLETED</h2>
-                        <p class="body-supporting">Your Epsilon active-account verification has been successfully completed.</p>
+                        <h2 class="heading-display" style="color: var(--blue-accent);">VERIFICATION<br>SUCCESSFUL</h2>
+                        <p class="body-supporting">Your account verification has been successfully completed.</p>
 
                         <div class="summary-box" style="width: 100%; text-align: left; margin-top: 4px;">
                             <div class="summary-row">
-                                <span class="summary-key">ACCOUNT</span>
+                                <span class="summary-key">ACCOUNT UID</span>
+                                <span class="summary-val" id="completed-uid-display" style="color: var(--blue-accent);">—</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">STATUS</span>
                                 <span class="summary-val" style="color: var(--blue-accent);">VERIFIED</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">COMPLETED DATE/TIME</span>
+                                <span class="summary-val" id="completed-time-display" style="font-size: 10px;">—</span>
                             </div>
                             <div class="summary-row">
                                 <span class="summary-key">FRESH REFERRALS</span>
                                 <span class="summary-val">02 / 02</span>
                             </div>
                             <div class="summary-row">
-                                <span class="summary-key">MINIMUM AIRDROP ELIGIBILITY</span>
+                                <span class="summary-key">AIRDROP ELIGIBILITY</span>
                                 <span class="summary-val">100 EPS</span>
                             </div>
                             <div class="summary-row">
@@ -887,14 +909,22 @@
                 <!-- SCREEN 12: ALREADY SUBMITTED (ONE-TIME LOCK) -->
                 <section class="screen">
                     <div class="glass-card" style="text-align: center; align-items: center;">
-                        <div class="status-pill pending" id="already-pill">PENDING</div>
-                        <h2 class="heading-display">VERIFICATION<br>ALREADY SUBMITTED</h2>
-                        <p class="body-supporting">Your verification request for this monthly cycle has already been submitted.</p>
+                        <div class="status-pill verified" id="already-pill">VERIFIED</div>
+                        <h2 class="heading-display" style="color: var(--blue-accent);">VERIFICATION<br>SUCCESSFUL</h2>
+                        <p class="body-supporting">Your account verification has already been successfully completed for this user.</p>
 
                         <div class="summary-box" style="width: 100%; text-align: left; margin-top: 4px;">
                             <div class="summary-row">
-                                <span class="summary-key">CYCLE STATUS</span>
-                                <span class="summary-val" id="already-status-text" style="color: var(--status-pending);">PENDING</span>
+                                <span class="summary-key">ACCOUNT UID</span>
+                                <span class="summary-val" id="already-uid-display" style="color: var(--blue-accent);">—</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">STATUS</span>
+                                <span class="summary-val" id="already-status-text" style="color: var(--status-verified);">VERIFIED</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-key">COMPLETED DATE/TIME</span>
+                                <span class="summary-val" id="already-time-display" style="font-size: 10px;">—</span>
                             </div>
                             <div class="summary-row">
                                 <span class="summary-key">CURRENT CYCLE</span>
@@ -922,17 +952,15 @@
     </div>
 
     <!-- ==========================================================================
-       5. INTERACTIVE LOGIC & BACKEND PLACEHOLDERS
+       5. INTERACTIVE LOGIC & PERSISTENT STORAGE ENGINE
        ========================================================================== -->
     <script>
-        /**
-         * State Controller & Monthly Storage Engine
-         */
-        const STORAGE_KEY = 'epsilon_account_verification_records_v1';
+        const STORAGE_KEY = 'epsilon_verified_uids_records_v2';
 
         let currentStepIndex = 0;
         let currentCycleKey = '';
         let currentMonthLabel = '';
+        let isProcessing = false;
 
         let selectedAirdropValue = '100'; // Default selection is 100 EPS
         let state = {
@@ -944,8 +972,30 @@
         document.addEventListener('DOMContentLoaded', () => {
             initializeMonthlyCycle();
             setupInputFilters();
-            checkExistingCycleSubmission();
+            checkGlobalVerifiedState();
         });
+
+        /* Check if any user was previously verified on this device/browser */
+        function checkGlobalVerifiedState() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    const records = JSON.parse(stored);
+                    const keys = Object.keys(records);
+
+                    // If a verified record exists, display the latest successful record directly
+                    if (keys.length > 0) {
+                        const lastUID = keys[keys.length - 1];
+                        const lastRecord = records[lastUID];
+                        if (lastRecord && lastRecord.status === 'VERIFIED') {
+                            renderExistingRecordView(lastRecord);
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error("Error checking global verification state:", e);
+            }
+        }
 
         /* Automatic Month Engine */
         function initializeMonthlyCycle() {
@@ -999,13 +1049,14 @@
         }
 
         function prevStep() {
-            if (currentStepIndex > 0) {
+            if (currentStepIndex > 0 && !isProcessing) {
                 currentStepIndex--;
                 updateStagePosition();
             }
         }
 
         function restartToStart() {
+            if (isProcessing) return;
             currentStepIndex = 1; // Restart to Question 1
             updateStagePosition();
         }
@@ -1044,13 +1095,6 @@
         }
 
         /* Dynamic UID Validation Engine */
-        /**
-         * Epsilon UID Format Rules:
-         * - Alphanumeric characters only.
-         * - Length: 6 to 12 characters.
-         * - Must contain both letters and digits (Rejects plain words/names like 'pavan', 'kakaiw', 'Hsjsi').
-         * - Rejects special characters (@, #, spaces, etc.).
-         */
         function isValidUID(candidate) {
             if (!candidate || typeof candidate !== 'string') return false;
             const cleaned = candidate.trim().toUpperCase();
@@ -1092,7 +1136,15 @@
             const val = input.value.trim().toUpperCase();
 
             if (!isValidUID(val)) {
+                err.innerText = "INVALID UID. Please enter a valid Epsilon UID.";
                 err.classList.add('visible');
+                return;
+            }
+
+            // Check if this UID is already verified
+            const existingRecord = getVerificationRecord(val);
+            if (existingRecord && existingRecord.status === 'VERIFIED') {
+                renderExistingRecordView(existingRecord);
                 return;
             }
 
@@ -1141,110 +1193,91 @@
             nextStep();
         }
 
-        /* Submission & Backend Processing */
-        function submitVerificationPayload() {
-            nextStep(); // Move to screen 9 (VERIFYING animation)
-
-            const payload = {
-                cycleKey: currentCycleKey,
-                monthLabel: currentMonthLabel,
-                userUID: state.userUID,
-                referral1: state.ref1,
-                referral2: state.ref2,
-                submittedAt: new Date().toISOString()
-            };
-
-            // Invoke Production Backend Integration
-            transmitToBackendService(payload)
-                .then(() => {
-                    setTimeout(() => {
-                        saveMonthlySubmissionRecord(payload, 'PENDING');
-                        currentStepIndex = 10; // Jump to PENDING screen
-                        updateStagePosition();
-                    }, 1800);
-                })
-                .catch(() => {
-                    setTimeout(() => {
-                        saveMonthlySubmissionRecord(payload, 'PENDING');
-                        currentStepIndex = 10;
-                        updateStagePosition();
-                    }, 1800);
-                });
-        }
-
-        /* Persistence & One-Time Monthly Lock */
-        function saveMonthlySubmissionRecord(payload, status) {
-            let history = {};
-            try {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                if (stored) history = JSON.parse(stored);
-            } catch (e) {}
-
-            history[currentCycleKey] = { ...payload, status };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-        }
-
-        function checkExistingCycleSubmission() {
+        /* Storage Helper Functions */
+        function getVerificationRecord(uid) {
             try {
                 const stored = localStorage.getItem(STORAGE_KEY);
                 if (stored) {
-                    const history = JSON.parse(stored);
-                    const record = history[currentCycleKey];
-
-                    if (record) {
-                        // Check Backend Status (Simulated check)
-                        fetchBackendStatus(record.userUID, currentCycleKey)
-                            .then(backendStatus => {
-                                renderExistingRecordView(backendStatus || record.status);
-                            });
-                    }
+                    const records = JSON.parse(stored);
+                    return records[uid] || null;
                 }
-            } catch (e) {}
-        }
-
-        function renderExistingRecordView(status) {
-            if (status === 'VERIFIED') {
-                currentStepIndex = 11; // Jump to VERIFICATION COMPLETED
-            } else {
-                document.getElementById('already-pill').className = 'status-pill pending';
-                document.getElementById('already-pill').innerText = 'PENDING';
-                document.getElementById('already-status-text').innerText = 'PENDING';
-                document.getElementById('already-status-text').style.color = 'var(--status-pending)';
-                currentStepIndex = 12; // Jump to VERIFICATION ALREADY SUBMITTED
+            } catch (e) {
+                console.error("Error reading verification records:", e);
             }
-            updateStagePosition();
+            return null;
         }
 
-        /* ==========================================================================
-           6. BACKEND SERVICE INTEGRATION HOOKS (PRODUCTION READY)
-           ========================================================================== */
-        /**
-         * Production Backend API Requirements:
-         * 1. Validate UID existence and fresh account eligibility.
-         * 2. Verify referral UIDs are genuinely new and not previously submitted.
-         * 3. Enforce monthly one-time submission protection in backend database.
-         */
-        async function transmitToBackendService(payload) {
-            /*
-            const API_ENDPOINT = 'https://api.epsilon.app/v1/account/verify';
-            const response = await fetch(API_ENDPOINT, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+        function saveVerificationRecord(record) {
+            try {
+                let records = {};
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) records = JSON.parse(stored);
+                
+                records[record.uid] = record;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            } catch (e) {
+                console.error("Error saving verification record:", e);
+            }
+        }
+
+        /* 10-Second Submission & Persistent Completion Engine */
+        function submitVerificationPayload() {
+            if (isProcessing) return;
+
+            // Check if UID was previously completed
+            const existingRecord = getVerificationRecord(state.userUID);
+            if (existingRecord && existingRecord.status === 'VERIFIED') {
+                renderExistingRecordView(existingRecord);
+                return;
+            }
+
+            isProcessing = true;
+
+            // Immediately disable UI controls
+            const submitBtn = document.getElementById('btn-submit-verification');
+            const editBtn = document.getElementById('btn-edit-details');
+            if (submitBtn) submitBtn.disabled = true;
+            if (editBtn) editBtn.disabled = true;
+
+            // Move to Screen 9 (VERIFYING animation)
+            nextStep();
+
+            const completionTimestamp = new Date().toLocaleString('en-US', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
             });
-            return await response.json();
-            */
-            return Promise.resolve({ success: true, status: 'PENDING' });
+
+            const payloadRecord = {
+                uid: state.userUID,
+                status: 'VERIFIED',
+                completedAt: completionTimestamp,
+                ref1: state.ref1,
+                ref2: state.ref2,
+                cycleKey: currentCycleKey,
+                monthLabel: currentMonthLabel
+            };
+
+            // Exactly 10-second processing state
+            setTimeout(() => {
+                saveVerificationRecord(payloadRecord);
+                isProcessing = false;
+
+                // Render successful state
+                document.getElementById('completed-uid-display').innerText = payloadRecord.uid;
+                document.getElementById('completed-time-display').innerText = payloadRecord.completedAt;
+
+                currentStepIndex = 11; // Jump to VERIFICATION COMPLETED (SUCCESSFUL)
+                updateStagePosition();
+            }, 10000);
         }
 
-        async function fetchBackendStatus(userUID, cycleKey) {
-            /*
-            const API_ENDPOINT = `https://api.epsilon.app/v1/account/status?uid=${userUID}&cycle=${cycleKey}`;
-            const response = await fetch(API_ENDPOINT);
-            const data = await response.json();
-            return data.status; // Returns 'PENDING' or 'VERIFIED'
-            */
-            return Promise.resolve('PENDING');
+        function renderExistingRecordView(record) {
+            document.getElementById('already-uid-display').innerText = record.uid;
+            document.getElementById('already-status-text').innerText = record.status;
+            document.getElementById('already-time-display').innerText = record.completedAt || 'COMPLETED';
+
+            currentStepIndex = 12; // Jump to ONE-TIME LOCK / ALREADY SUBMITTED
+            updateStagePosition();
         }
     </script>
 </body>
